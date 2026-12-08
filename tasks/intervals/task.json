@@ -1,0 +1,5 @@
+{
+  "id": "intervals",
+  "issue": "`merge_intervals([[8, 10], [1, 3], [2, 6]])` returns [[8, 10], [1, 6]]. It must return the merged intervals in ascending order: [[1, 6], [8, 10]]. Intervals that touch (end equals next start) are merged. The input must not be modified.",
+  "module": "intervals"
+}

@@ -1,0 +1,5 @@
+{
+  "id": "slugify",
+  "issue": "`slugify('Hello, World!')` returns 'Hello,-World!' but should return 'hello-world'. Lower-case, turn every run of characters that are not letters or digits into a single dash, and strip dashes from both ends.",
+  "module": "slugify"
+}

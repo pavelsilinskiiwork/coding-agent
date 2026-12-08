@@ -1,0 +1,5 @@
+{
+  "id": "paginate",
+  "issue": "`paginate(items, 1, 3)` skips the first page. Pages are numbered from 1. A page number below 1 must raise ValueError; a page past the end returns an empty list.",
+  "module": "paginate"
+}

@@ -1,0 +1,5 @@
+{
+  "id": "lru",
+  "issue": "`LRUCache` evicts the wrong key: after `get('a')`, key 'a' should count as recently used. Updating an existing key with `put` also makes it the most recently used. `get` of a missing key returns None. Capacity is a maximum number of keys.",
+  "module": "lru"
+}

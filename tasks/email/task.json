@@ -1,0 +1,5 @@
+{
+  "id": "email",
+  "issue": "`is_valid_email` accepts anything with an @. A valid address is local@domain where local has no spaces or @, and the domain has at least two dot-separated labels (so 'a@b' is invalid), no empty labels, no spaces and no @.",
+  "module": "email_check"
+}

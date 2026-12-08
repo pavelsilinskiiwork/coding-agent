@@ -1,0 +1,5 @@
+{
+  "id": "bill",
+  "issue": "`split_bill(100, 3)` returns [33, 33, 33] and loses a cent. Split a total in cents between n people so the shares add up to the total and differ by at most one cent; the larger shares come first. n below 1 raises ValueError.",
+  "module": "bill"
+}

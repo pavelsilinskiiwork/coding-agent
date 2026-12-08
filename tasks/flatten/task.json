@@ -1,0 +1,5 @@
+{
+  "id": "flatten",
+  "issue": "`flatten(['ab', ['c']])` crashes with RecursionError. flatten turns nested lists and tuples into one flat list; strings, bytes and every other value are single items.",
+  "module": "flatten"
+}

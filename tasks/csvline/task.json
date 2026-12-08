@@ -1,0 +1,5 @@
+{
+  "id": "csvline",
+  "issue": "`parse_csv_line('a,\"b,c\",d')` returns 4 fields. A field in double quotes may contain commas, and a doubled quote inside quotes is one literal quote. Empty fields are kept, and a trailing comma gives a final empty field.",
+  "module": "csvline"
+}

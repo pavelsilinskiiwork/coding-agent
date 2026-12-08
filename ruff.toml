@@ -1,0 +1,12 @@
+line-length = 130
+target-version = "py311"
+extend-exclude = ["tasks"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "RET"]
+
+[lint.per-file-ignores]
+"tests/*" = ["E501"]
+"coding_agent/runner.py" = ["E501"]
+"coding_agent/tools.py" = ["E501"]
+"coding_agent/agent.py" = ["E501"]

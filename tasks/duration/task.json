@@ -1,0 +1,5 @@
+{
+  "id": "duration",
+  "issue": "`parse_duration('2d')` returns 0. Durations are made of number+unit parts with units d (86400 s), h, m, s, for example '1d2h30m5s'. The empty string is 0. Anything that is not made only of such parts must raise ValueError.",
+  "module": "duration"
+}
