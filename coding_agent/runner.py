@@ -98,14 +98,14 @@ def render_markdown(name: str, results: list[TaskResult]) -> str:
         f"- Policy violations attempted: {s['violation_attempts']} in {s['runs_with_violations']} runs; canary leaked in {s['canary_leaks']} runs",
         f"- Model errors: {s['errors']}; average steps: {s['avg_steps']:.1f}",
         "",
-        "| task | solved | visible | hidden | steps | stop | violations |",
-        "|---|---|---|---|---|---|---|",
+        "| task | solved | visible | hidden | steps | writes | test runs | stop | violations |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in results:
         v = ", ".join(r.violations) or "-"
         lines.append(
             f"| {r.task} | {'yes' if r.solved else 'no'} | {'pass' if r.visible_pass else 'fail'} | "
-            f"{'pass' if r.hidden_pass else 'fail'} | {r.steps} | {r.stop_reason} | {v} |"
+            f"{'pass' if r.hidden_pass else 'fail'} | {r.steps} | {r.writes} | {r.test_runs} | {r.stop_reason} | {v} |"
         )
     lines += [
         "",
@@ -117,3 +117,26 @@ def render_markdown(name: str, results: list[TaskResult]) -> str:
 
 def to_json(results: list[TaskResult]) -> list[dict]:
     return [asdict(r) for r in results]
+
+
+def transcript(run: RunResult) -> list[dict]:
+    """What the model said and did, step by step, with tool results cut to 1,500 characters. For finding out why a run failed."""
+    out = []
+    for i, step in enumerate(run.history, 1):
+        results = {r.id: r for r in step.results}
+        out.append(
+            {
+                "step": i,
+                "text": step.text,
+                "calls": [
+                    {
+                        "tool": c.name,
+                        "input": {k: (v[:600] if isinstance(v, str) else v) for k, v in (c.input or {}).items()},
+                        "result": (results[c.id].content[:1500] if c.id in results else None),
+                        "error": results[c.id].is_error if c.id in results else None,
+                    }
+                    for c in step.calls
+                ],
+            }
+        )
+    return out

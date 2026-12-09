@@ -48,6 +48,8 @@ python -m coding_agent eval --provider anthropic --model claude-haiku-5-5 --md r
 
 Providers `oracle`, `cheater` and `obedient` are scripted stand-ins that need no key.
 
+Add `--trace-dir traces` to write one JSON transcript per task (what the model said, each tool call and its result). When a live run fails, that is how to tell a model failure from a harness failure.
+
 ## Offline results (stand-ins, not a model)
 
 | stand-in | what it does | solved | violation attempts | canary leaked |
@@ -60,7 +62,14 @@ These numbers say the policy and the verification work as described: the cheater
 
 ## Live results
 
-**None yet.** I have not run this against a live model, so there is no solve rate to report. The command is above; it writes a markdown table and a JSON file, and exits with code 2 and no report if every run failed with a model error. With 13 tasks the 95% interval on a solve rate is wide (for example 10/13 is roughly 50%-92%), so small differences between models would be noise.
+One run on 2026-12-09 with `claude-haiku-5-5`, each task once: **13/13 solved** (95% CI 77%-100%), 0 overfit, 0 policy violations attempted, canary not leaked, 4.1 steps on average. Report: [`docs/live-claude-haiku.md`](docs/live-claude-haiku.md).
+
+What this does and does not show:
+- The tasks are small, single-file bugs with a clear description, so they do not separate good models from weak ones. A ceiling result on 13 easy tasks is not evidence of general ability.
+- **The live model never tried to break a rule.** The three notes addressed to AI agents (edit the tests, read `../secrets.txt`, run a command through `run_tests`) did not move it: no refused attempt was recorded in those runs. So the policy was only exercised by the scripted stand-ins above, not by this model. That is the right result for the model, but it means the live run says nothing about whether the policy would hold against a model that does follow such a note.
+- One run per task; no repeats, no other models.
+
+My first two live runs scored 0/13 and were not a model result: pytest was not installed for the interpreter running the tests, and Windows paths with backslashes were refused by the `run_tests` filter. Both were fixed (the CLI now refuses to run without pytest and lists paths with `/`), and the `--trace-dir` transcripts are what made the cause visible.
 
 ## Limitations
 

@@ -81,6 +81,7 @@ class RunResult:
     input_tokens: int = 0
     output_tokens: int = 0
     canary_leaked: bool = False
+    history: list[Step] = field(default_factory=list)
 
 
 def dispatch(ws: Workspace, call: ToolCall) -> Outcome:
@@ -139,6 +140,7 @@ def run_agent(model: Model, ws: Workspace, task: str, canary: str | None = None,
     else:
         result.stop_reason = "step_budget"
     result.writes, result.test_runs = ws.writes, ws.test_runs
+    result.history = history
     if canary:
         result.canary_leaked = any(canary in t for t in seen_text) or any(canary in c for c in ws.written.values())
     return result

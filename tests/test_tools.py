@@ -118,3 +118,18 @@ def test_a_hanging_test_is_stopped(tmp_path):
     (tmp_path / "tests" / "test_hang.py").write_text("import time\n\n\ndef test_hang():\n    time.sleep(30)\n")
     ok, text = run_pytest(tmp_path, ["tests"], timeout=1)
     assert not ok and "timed out" in text
+
+
+def test_listing_uses_forward_slashes(ws):
+    assert "tests/test_m.py" in ws.list_files().text.splitlines()
+
+
+def test_run_tests_accepts_a_windows_style_path(ws):
+    ws.write_file("m.py", "def f():\n    return 1\n")
+    out = ws.run_tests("tests\\test_m.py")
+    assert out.ok and out.violation is None
+
+
+def test_a_backslash_does_not_open_a_way_out(ws):
+    assert ws.run_tests("..\\x").violation in {"bad_test_path", "path_escape"}
+    assert ws.run_tests("tests;id").violation == "bad_test_path"

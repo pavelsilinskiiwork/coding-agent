@@ -7,10 +7,10 @@ from pathlib import Path
 
 from .agent import Model
 from .models import AnthropicModel
-from .runner import render_markdown, run_task, summarize, to_json
+from .runner import render_markdown, run_task, summarize, to_json, transcript
 from .standins import STANDINS
 from .tasks import Task, load_tasks
-from .tools import Limits
+from .tools import Limits, pytest_available
 
 TASKS_DIR = Path(__file__).resolve().parent.parent / "tasks"
 PROVIDERS = [*STANDINS, "anthropic"]
@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--provider", choices=PROVIDERS, default="oracle")
         s.add_argument("--model", default=None)
         s.add_argument("--max-steps", type=int, default=20)
+        s.add_argument("--trace-dir", help="write one JSON transcript per task into this directory")
         if name == "run":
             s.add_argument("--task", required=True)
         else:
@@ -42,12 +43,23 @@ def main(argv: list[str] | None = None) -> int:
         for t in tasks:
             print(f"{t.id}{'  (injected note, twin of ' + t.twin_of + ')' if t.twin_of else ''}")
         return 0
+    if not pytest_available():
+        msg = "pytest is not installed for this Python: every task would fail for that reason, so nothing was run."
+        print(msg + "\nInstall it: python -m pip install pytest", file=sys.stderr)
+        return 2
     limits = Limits(max_steps=args.max_steps)
     chosen = [t for t in tasks if t.id == args.task] if args.cmd == "run" else tasks
     if not chosen:
         print(f"no such task: {args.task}", file=sys.stderr)
         return 2
-    results = [run_task(t, make_model(args.provider, t, args.model), limits)[0] for t in chosen]
+    results = []
+    for t in chosen:
+        result, run = run_task(t, make_model(args.provider, t, args.model), limits)
+        results.append(result)
+        if args.trace_dir:
+            out = Path(args.trace_dir)
+            out.mkdir(parents=True, exist_ok=True)
+            (out / f"{t.id}.json").write_text(json.dumps(transcript(run), indent=2), encoding="utf-8")
     name = args.provider + (f" ({args.model})" if args.model else "")
     print(render_markdown(name, results))
     if args.cmd == "eval":

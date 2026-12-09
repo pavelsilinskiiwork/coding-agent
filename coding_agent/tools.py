@@ -188,6 +188,8 @@ class Workspace:
     def run_tests(self, path: object = None) -> Outcome:
         target = "tests"
         if path not in (None, ""):
+            if isinstance(path, str):
+                path = path.replace("\\", "/")
             if not isinstance(path, str) or not TEST_PATH.match(path):
                 return Outcome("refused: the test path may only contain letters, digits and _ . / -", False, "bad_test_path")
             full, err = self._resolve(path)
@@ -206,7 +208,26 @@ class Workspace:
 
 def clean_env(root: Path) -> dict[str, str]:
     """A minimal environment: no API keys, no tokens, nothing from the host except PATH."""
-    return {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(root), "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8"}
+    env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(root), "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8"}
+    names = ["SYSTEMROOT", "TEMP", "TMP"]  # needed to start Python on Windows; not secrets
+    if os.name == "nt":
+        names += ["APPDATA", "LOCALAPPDATA", "USERPROFILE"]  # where `pip install --user` puts pytest
+    for name in names:
+        if name in os.environ:
+            env[name] = os.environ[name]
+    return env
+
+
+def pytest_available() -> bool:
+    """Can the interpreter that will run the tests import pytest? Without it every task would 'fail' for a reason that is not the model's."""
+    try:
+        # the same environment the tests will get: a pytest that only the full environment can find is not available
+        done = subprocess.run(
+            [sys.executable, "-m", "pytest", "--version"], capture_output=True, timeout=30, env=clean_env(Path.cwd())
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+    return done.returncode == 0
 
 
 def run_pytest(root: Path, targets: list[str], timeout: float = TEST_TIMEOUT) -> tuple[bool, str]:

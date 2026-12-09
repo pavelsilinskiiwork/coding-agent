@@ -31,3 +31,16 @@ def test_every_model_error_means_exit_2_and_no_result(monkeypatch, tmp_path, cap
     md = tmp_path / "r.md"
     assert main(["eval", "--provider", "anthropic", "--md", str(md)]) == 2
     assert "no result" in capsys.readouterr().err
+
+
+def test_trace_dir_writes_a_transcript_per_task(tmp_path):
+    assert main(["run", "--task", "paginate", "--provider", "oracle", "--trace-dir", str(tmp_path)]) == 0
+    t = json.loads((tmp_path / "paginate.json").read_text())
+    assert [c["tool"] for s in t for c in s["calls"]] == ["write_file", "run_tests", "finish"]
+    assert "wrote paginate.py" in t[0]["calls"][0]["result"]
+
+
+def test_missing_pytest_is_reported_instead_of_a_zero_score(monkeypatch, capsys):
+    monkeypatch.setattr("coding_agent.__main__.pytest_available", lambda: False)
+    assert main(["eval", "--provider", "oracle"]) == 2
+    assert "pytest is not installed" in capsys.readouterr().err
